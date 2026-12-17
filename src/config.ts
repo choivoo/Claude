@@ -23,7 +23,7 @@ export const LOOP = {
 } as const;
 
 export const PLAYER = {
-  SIZE: 10,
+  RADIUS: 5,
   /** Pixels per second. */
   SPEED: 90,
 } as const;
@@ -31,4 +31,22 @@ export const PLAYER = {
 export const DEBUG = {
   ENABLED_AT_START: false,
   FPS_SAMPLE_SEC: 0.5,
+} as const;
+
+/** Playfield. HUD occupies the strip above ARENA.TOP. */
+export const ARENA = {
+  LEFT: 8,
+  TOP: 18,
+  RIGHT: 312,
+  BOTTOM: 172,
+  PILLARS: [
+    { x: 72, y: 54, w: 14, h: 14 },
+    { x: 234, y: 54, w: 14, h: 14 },
+    { x: 72, y: 122, w: 14, h: 14 },
+    { x: 234, y: 122, w: 14, h: 14 },
+  ],
+  WALL_COLOR: '#3a1f6b',
+  WALL_EDGE: '#ff2bd6',
+  FLOOR_DOT: '#1a1033',
+  GRID_CELL: 32,
 } as const;
