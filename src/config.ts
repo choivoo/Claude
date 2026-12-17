@@ -126,8 +126,8 @@ export const COMBO = {
 } as const;
 
 export const STORAGE_KEYS = {
-  HIGHSCORE: 'neon-dungeon:highscore',
-  SETTINGS: 'neon-dungeon:settings',
+  HIGHSCORE: 'dungeon-hero:highscore',
+  SETTINGS: 'dungeon-hero:settings',
 } as const;
 
 export const DEBUG = {
