@@ -1,4 +1,9 @@
-import { VIEW, COLORS } from './config';
+import { VIEW, COLORS, DEBUG } from './config';
+import { GameLoop } from './core/loop';
+import { Input } from './core/input';
+import { FpsCounter } from './core/time';
+import { Player } from './entities/player';
+import { DebugOverlay } from './ui/debug';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement | null;
 if (!canvas) throw new Error('Canvas #game not found');
@@ -21,15 +26,26 @@ function resize(): void {
 window.addEventListener('resize', resize);
 resize();
 
-function draw(c: CanvasRenderingContext2D): void {
-  c.fillStyle = COLORS.BG;
-  c.fillRect(0, 0, VIEW.WIDTH, VIEW.HEIGHT);
-  c.fillStyle = COLORS.ACCENT;
-  c.fillRect(0, VIEW.HEIGHT - 2, VIEW.WIDTH, 2);
-  c.fillStyle = COLORS.TEXT;
-  c.font = '16px monospace';
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillText('Hello Game', VIEW.WIDTH / 2, VIEW.HEIGHT / 2);
-}
-draw(ctx);
+const input = new Input();
+const player = new Player();
+const fps = new FpsCounter(DEBUG.FPS_SAMPLE_SEC);
+const debug = new DebugOverlay();
+
+const loop = new GameLoop({
+  update(dt) {
+    input.beginStep();
+    if (input.pressed('F1')) debug.toggle();
+    player.update(dt, input);
+  },
+  render(alpha, frameDt) {
+    fps.tick(frameDt);
+    ctx.fillStyle = COLORS.BG;
+    ctx.fillRect(0, 0, VIEW.WIDTH, VIEW.HEIGHT);
+    player.render(ctx, alpha);
+    debug.render(ctx, { fps: fps.fps, entities: 1, dt: frameDt });
+  },
+});
+loop.start();
+
+// Expose for automated checks in dev only.
+if (import.meta.env.DEV) (window as unknown as { __game: unknown }).__game = { player, debug };
