@@ -1,17 +1,19 @@
-import { VIEW, DEBUG } from './config';
+import { VIEW, DEBUG, STORAGE_KEYS } from './config';
 import { GameLoop } from './core/loop';
 import { Input } from './core/input';
 import { FpsCounter } from './core/time';
-import { Player } from './entities/player';
+import { loadNumber, saveNumber } from './core/storage';
 import { DebugOverlay } from './ui/debug';
-import { Arena } from './systems/arena';
+import type { App, Scene } from './scenes/scene';
+import { TitleScene } from './scenes/title';
+import { GameScene } from './scenes/game';
+import { GameOverScene } from './scenes/gameover';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement | null;
 if (!canvas) throw new Error('Canvas #game not found');
 const ctx = canvas.getContext('2d');
 if (!ctx) throw new Error('2D context unavailable');
 
-// Fixed internal resolution; CSS scales it by an integer factor.
 canvas.width = VIEW.WIDTH;
 canvas.height = VIEW.HEIGHT;
 ctx.imageSmoothingEnabled = false;
@@ -27,29 +29,42 @@ function resize(): void {
 window.addEventListener('resize', resize);
 resize();
 
-const input = new Input();
-const arena = new Arena();
-const player = new Player();
-player.place(VIEW.WIDTH / 2, VIEW.HEIGHT / 2 + 20);
 const fps = new FpsCounter(DEBUG.FPS_SAMPLE_SEC);
-const debug = new DebugOverlay();
+let scene: Scene;
+
+const app: App = {
+  input: new Input(),
+  debug: new DebugOverlay(),
+  highscore: loadNumber(STORAGE_KEYS.HIGHSCORE),
+  time: 0,
+  toTitle() { scene = new TitleScene(app); },
+  startGame() { scene = new GameScene(app); },
+  gameOver(game) {
+    const newRecord = game.score > app.highscore;
+    if (newRecord) {
+      app.highscore = game.score;
+      saveNumber(STORAGE_KEYS.HIGHSCORE, game.score);
+    }
+    scene = new GameOverScene(app, game, newRecord);
+  },
+};
+app.toTitle();
 
 const loop = new GameLoop({
   update(dt) {
-    input.beginStep();
-    if (input.pressed('F1')) debug.toggle();
-    player.update(dt, input, arena);
+    (app as { time: number }).time += dt;
+    app.input.beginStep();
+    if (app.input.pressed('F1')) app.debug.toggle();
+    scene.update(dt);
   },
   render(alpha, frameDt) {
     fps.tick(frameDt);
-    arena.render(ctx);
-    player.render(ctx, alpha);
-    for (const p of arena.pillars) debug.rect(ctx, p.x, p.y, p.w, p.h);
-    debug.circle(ctx, player.rx(alpha), player.ry(alpha), player.hurtR, 'hurt');
-    debug.render(ctx, { fps: fps.fps, entities: 1, dt: frameDt });
+    scene.render(ctx, alpha);
+    app.debug.render(ctx, { fps: fps.fps, entities: scene.entityCount?.() ?? 0, dt: frameDt });
   },
 });
 loop.start();
 
-// Expose for automated checks in dev only.
-if (import.meta.env.DEV) (window as unknown as { __game: unknown }).__game = { player, debug };
+if (import.meta.env.DEV) {
+  (window as unknown as { __game: unknown }).__game = { app, get scene() { return scene; } };
+}
