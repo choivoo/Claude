@@ -14,6 +14,9 @@ export class Input {
   private justReleased = new Set<string>();
   private queuedDown = new Set<string>();
   private queuedUp = new Set<string>();
+  /** Analog axis from a touch stick; overrides keys when non-zero. */
+  private vx = 0;
+  private vy = 0;
 
   constructor(target: Window = window) {
     target.addEventListener('keydown', (e) => {
@@ -25,6 +28,16 @@ export class Input {
       this.queuedUp.add(e.code);
     });
     target.addEventListener('blur', () => this.clear());
+  }
+
+  /** Feed a virtual key (touch buttons). */
+  inject(code: string, down: boolean): void {
+    (down ? this.queuedDown : this.queuedUp).add(code);
+  }
+
+  setVirtualAxis(x: number, y: number): void {
+    this.vx = x;
+    this.vy = y;
   }
 
   /** Call at the start of each fixed update. */
@@ -50,6 +63,10 @@ export class Input {
 
   /** Normalized movement vector from arrow keys (and WASD). */
   axis(): { x: number; y: number } {
+    if (this.vx !== 0 || this.vy !== 0) {
+      const l = Math.hypot(this.vx, this.vy);
+      return l > 1 ? { x: this.vx / l, y: this.vy / l } : { x: this.vx, y: this.vy };
+    }
     let x = 0, y = 0;
     if (this.down('ArrowLeft') || this.down('KeyA')) x -= 1;
     if (this.down('ArrowRight') || this.down('KeyD')) x += 1;
@@ -63,5 +80,6 @@ export class Input {
     this.held.clear();
     this.queuedDown.clear();
     this.queuedUp.clear();
+    this.vx = this.vy = 0;
   }
 }

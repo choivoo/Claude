@@ -10,6 +10,7 @@ import { GameScene } from './scenes/game';
 import { GameOverScene } from './scenes/gameover';
 import { Sfx } from './audio/sfx';
 import { saveSettings, settings } from './core/settings';
+import { setupTouch } from './ui/touch';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement | null;
 if (!canvas) throw new Error('Canvas #game not found');
@@ -21,10 +22,9 @@ canvas.height = VIEW.HEIGHT;
 ctx.imageSmoothingEnabled = false;
 
 function resize(): void {
-  const scale = Math.max(
-    VIEW.MIN_SCALE,
-    Math.floor(Math.min(window.innerWidth / VIEW.WIDTH, window.innerHeight / VIEW.HEIGHT)),
-  );
+  // Integer scaling for crisp pixels; fractional only when the screen is too small for 2x.
+  const fit = Math.min(window.innerWidth / VIEW.WIDTH, window.innerHeight / VIEW.HEIGHT);
+  const scale = fit >= 2 ? Math.floor(fit) : Math.max(VIEW.MIN_SCALE * 0.5, fit);
   canvas!.style.width = `${VIEW.WIDTH * scale}px`;
   canvas!.style.height = `${VIEW.HEIGHT * scale}px`;
 }
@@ -60,11 +60,12 @@ const app: App = {
   },
 };
 app.toTitle();
+setupTouch(app.input);
 
 // Autoplay policy: audio starts on first user gesture.
 const unlock = (): void => app.sfx.unlock();
-window.addEventListener('keydown', unlock);
-window.addEventListener('pointerdown', unlock);
+// (touch: only pointerup/touchend/click count as activation, not pointerdown)
+for (const ev of ['keydown', 'pointerup', 'touchend', 'click']) window.addEventListener(ev, unlock, true);
 
 // Auto-pause when focus is lost.
 const pauseScene = (): void => scene.onBlur?.();

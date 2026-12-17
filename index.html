@@ -2,17 +2,26 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a1020" />
+    <meta name="description" content="던전 용사 — 횃불이 흔들리는 던전에서 몰려오는 슬라임·늑대·고블린 주술사를 베어 넘기는 픽셀 액션 게임." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="던전 용사 · Dungeon Hero" />
+    <meta property="og:description" content="회피하고, 베고, 콤보를 이어라. 브라우저에서 바로 즐기는 픽셀 던전 액션." />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Neon Dungeon</title>
+    <title>던전 용사 · Dungeon Hero</title>
     <style>
-      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      html, body { margin: 0; height: 100%; background: #0e0a12; overflow: hidden; overscroll-behavior: none; }
       body { display: flex; align-items: center; justify-content: center; }
       canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+      noscript { color: #f3e2c0; font: 16px sans-serif; }
     </style>
   </head>
   <body>
-    <canvas id="game"></canvas>
+    <noscript>이 게임은 JavaScript가 필요합니다.</noscript>
+    <canvas id="game" aria-label="던전 용사 게임 화면"></canvas>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
