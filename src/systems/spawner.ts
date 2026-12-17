@@ -30,8 +30,8 @@ export class Spawner {
 
   static pickKind(elapsed: number, r = Math.random()): EnemyKind {
     const opts: [EnemyKind, number][] = [['slime', SPAWNER.WEIGHT_SLIME]];
-    if (elapsed >= SPAWNER.BAT_UNLOCK) opts.push(['bat', SPAWNER.WEIGHT_BAT]);
-    if (elapsed >= SPAWNER.MAGE_UNLOCK) opts.push(['mage', SPAWNER.WEIGHT_MAGE]);
+    if (elapsed >= SPAWNER.WOLF_UNLOCK) opts.push(['wolf', SPAWNER.WEIGHT_BAT]);
+    if (elapsed >= SPAWNER.SHAMAN_UNLOCK) opts.push(['shaman', SPAWNER.WEIGHT_MAGE]);
     const total = opts.reduce((s, o) => s + o[1], 0);
     let acc = r * total;
     for (const [k, w] of opts) {

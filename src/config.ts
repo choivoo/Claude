@@ -5,12 +5,32 @@ export const VIEW = {
   MIN_SCALE: 1,
 } as const;
 
+/** Warm medieval-fantasy palette. */
 export const COLORS = {
-  BG: '#0b0618',
-  TEXT: '#2bf0ff',
-  ACCENT: '#ff2bd6',
-  PLAYER: '#2bf0ff',
+  BG: '#0e0a12',
+  GOLD: '#f2c14e',
+  GOLD_DARK: '#a8741a',
+  PARCHMENT: '#f3e2c0',
+  MUTED: '#9c8a74',
+  BLOOD: '#e0413a',
+  STEEL: '#c9d1d9',
+  CAPE: '#3d6ad6',
+  FIRE: '#ff9a2e',
   DEBUG: '#7dff6a',
+} as const;
+
+/** Darkness + light sources. */
+export const LIGHT = {
+  ENABLED: true,
+  DARKNESS: 0.74,
+  PLAYER_RADIUS: 78,
+  TORCH_RADIUS: 58,
+  TORCH_FLICKER: 0.12,
+  PROJECTILE_RADIUS: 16,
+  TORCHES: [
+    { x: 70, y: 12 }, { x: 108, y: 12 }, { x: 236, y: 12 },
+    { x: 4, y: 92 }, { x: 316, y: 92 },
+  ],
 } as const;
 
 export const LOOP = {
@@ -44,9 +64,9 @@ export const PLAYER = {
 } as const;
 
 export const ENEMIES = {
-  slime: { hp: 2, radius: 5, speed: 30, score: 100, color: '#7dff6a' },
-  bat: { hp: 1, radius: 4, speed: 52, score: 150, color: '#ffb02b' },
-  mage: { hp: 3, radius: 5, speed: 24, score: 250, color: '#b56bff' },
+  slime: { hp: 2, radius: 5, speed: 30, score: 100, color: '#6bd04a' },
+  wolf: { hp: 2, radius: 5, speed: 56, score: 150, color: '#c9ced6' },
+  shaman: { hp: 3, radius: 5, speed: 24, score: 250, color: '#a35cd6' },
 } as const;
 export type EnemyKind = keyof typeof ENEMIES;
 
@@ -57,11 +77,11 @@ export const ENEMY_COMMON = {
   FRICTION: 9,
   SPAWN_TELEGRAPH: 0.7,
   SEPARATION: 40,
-  BAT_WOBBLE_FREQ: 6,
-  BAT_WOBBLE_AMP: 0.9,
-  MAGE_KEEP_DIST: 70,
-  MAGE_FIRE_INTERVAL: 2.4,
-  MAGE_CHARGE_TIME: 0.45,
+  WOLF_WOBBLE_FREQ: 6,
+  WOLF_WOBBLE_AMP: 0.9,
+  SHAMAN_KEEP_DIST: 70,
+  SHAMAN_FIRE_INTERVAL: 2.4,
+  SHAMAN_CHARGE_TIME: 0.45,
 } as const;
 
 export const PROJECTILE = {
@@ -87,8 +107,8 @@ export const SPAWNER = {
   START_MAX_ALIVE: 5,
   END_MAX_ALIVE: 26,
   MIN_PLAYER_DIST: 64,
-  BAT_UNLOCK: 15,
-  MAGE_UNLOCK: 40,
+  WOLF_UNLOCK: 15,
+  SHAMAN_UNLOCK: 40,
   WEIGHT_SLIME: 1,
   WEIGHT_BAT: 0.7,
   WEIGHT_MAGE: 0.35,
@@ -127,8 +147,34 @@ export const ARENA = {
     { x: 72, y: 122, w: 14, h: 14 },
     { x: 234, y: 122, w: 14, h: 14 },
   ],
-  WALL_COLOR: '#3a1f6b',
-  WALL_EDGE: '#ff2bd6',
-  FLOOR_DOT: '#1a1033',
   GRID_CELL: 32,
+} as const;
+
+/** Game-feel effects. Each has an on/off switch and strength values. */
+export const FX = {
+  HITSTOP: { ENABLED: true, HIT_MS: 45, KILL_MS: 75, HURT_MS: 110 },
+  SHAKE: {
+    ENABLED: true,
+    MAX_OFFSET: 5,
+    /** Trauma lost per second. */
+    DECAY: 1.8,
+    FREQ: 38,
+    HIT: 0.22, KILL: 0.35, HURT: 0.65, MAX_TRAUMA: 1,
+    /** Multiplier when "reduce motion" is on. */
+    REDUCED_SCALE: 0.15,
+  },
+  TRAIL: { ENABLED: true, INTERVAL: 0.02, LIFE: 0.2, MAX: 24, ALPHA: 0.5 },
+  PARTICLES: { ENABLED: true, MAX: 800, GRAVITY: 0, DRAG: 4 },
+  FLASH: { ENABLED: true, ENEMY_SEC: 0.08, SCREEN_SEC: 0.12, SCREEN_ALPHA: 0.35, REDUCED_ALPHA: 0.08 },
+  POPUPS: { ENABLED: true, MAX: 32, LIFE: 0.8, RISE: 18 },
+  /** Displayed score catches up at this rate (1/s). */
+  SCORE_TWEEN_RATE: 10,
+} as const;
+
+export const AUDIO = {
+  MASTER_VOLUME: 0.45,
+  /** ± fraction of random pitch variation per play. */
+  PITCH_JITTER: 0.07,
+  /** Same sound can't retrigger faster than this (seconds). */
+  MIN_RETRIGGER: 0.03,
 } as const;

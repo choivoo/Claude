@@ -8,6 +8,8 @@ import type { App, Scene } from './scenes/scene';
 import { TitleScene } from './scenes/title';
 import { GameScene } from './scenes/game';
 import { GameOverScene } from './scenes/gameover';
+import { Sfx } from './audio/sfx';
+import { saveSettings, settings } from './core/settings';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement | null;
 if (!canvas) throw new Error('Canvas #game not found');
@@ -35,10 +37,19 @@ let scene: Scene;
 const app: App = {
   input: new Input(),
   debug: new DebugOverlay(),
+  sfx: new Sfx(),
   highscore: loadNumber(STORAGE_KEYS.HIGHSCORE),
   time: 0,
   toTitle() { scene = new TitleScene(app); },
-  startGame() { scene = new GameScene(app); },
+  startGame() {
+    app.sfx.ui();
+    scene = new GameScene(app);
+  },
+  toggleReduceMotion() {
+    settings.reduceMotion = !settings.reduceMotion;
+    saveSettings();
+    app.sfx.ui();
+  },
   gameOver(game) {
     const newRecord = game.score > app.highscore;
     if (newRecord) {
@@ -50,11 +61,26 @@ const app: App = {
 };
 app.toTitle();
 
+// Autoplay policy: audio starts on first user gesture.
+const unlock = (): void => app.sfx.unlock();
+window.addEventListener('keydown', unlock);
+window.addEventListener('pointerdown', unlock);
+
+// Auto-pause when focus is lost.
+const pauseScene = (): void => scene.onBlur?.();
+window.addEventListener('blur', pauseScene);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseScene(); });
+
 const loop = new GameLoop({
   update(dt) {
     (app as { time: number }).time += dt;
     app.input.beginStep();
     if (app.input.pressed('F1')) app.debug.toggle();
+    if (app.input.pressed('KeyM')) {
+      settings.muted = !settings.muted;
+      saveSettings();
+      app.sfx.applyVolume();
+    }
     scene.update(dt);
   },
   render(alpha, frameDt) {

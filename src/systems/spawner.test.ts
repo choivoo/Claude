@@ -11,7 +11,7 @@ describe('spawner difficulty', () => {
   it('unlocks enemy types over time', () => {
     for (let r = 0; r < 1; r += 0.05) expect(Spawner.pickKind(0, r)).toBe('slime');
     const late = new Set<string>();
-    for (let r = 0; r < 1; r += 0.02) late.add(Spawner.pickKind(SPAWNER.MAGE_UNLOCK, r));
-    expect(late).toEqual(new Set(['slime', 'bat', 'mage']));
+    for (let r = 0; r < 1; r += 0.02) late.add(Spawner.pickKind(SPAWNER.SHAMAN_UNLOCK, r));
+    expect(late).toEqual(new Set(['slime', 'wolf', 'shaman']));
   });
 });

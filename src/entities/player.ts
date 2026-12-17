@@ -2,7 +2,7 @@ import { PLAYER } from '../config';
 import type { Input } from '../core/input';
 import { Entity } from './entity';
 import type { Arena } from '../systems/arena';
-import { drawSprite, sprites } from '../gfx/sprites';
+import { drawShadow, drawSprite, sprites } from '../gfx/sprites';
 
 export const ATTACK_KEYS = ['Space', 'KeyJ', 'KeyZ'];
 export const DODGE_KEYS = ['ShiftLeft', 'ShiftRight', 'KeyK', 'KeyX'];
@@ -33,6 +33,7 @@ export class Player extends Entity {
   // One-step event flags for FX/audio.
   justAttacked = false;
   justDodged = false;
+  moving = false;
 
   constructor() {
     super(PLAYER.RADIUS);
@@ -58,7 +59,8 @@ export class Player extends Entity {
     this.hurtInvuln = Math.max(0, this.hurtInvuln - dt);
 
     const a = input.axis();
-    if (a.x !== 0 || a.y !== 0) {
+    this.moving = a.x !== 0 || a.y !== 0;
+    if (this.moving) {
       this.faceX = a.x;
       this.faceY = a.y;
     }
@@ -108,29 +110,40 @@ export class Player extends Entity {
   }
 
   render(ctx: CanvasRenderingContext2D, alpha: number, time: number): void {
-    // Blink while hurt-invulnerable.
-    if (this.hurtInvuln > 0 && Math.floor(time * 20) % 2 === 0) return;
     const x = this.rx(alpha), y = this.ry(alpha);
-    ctx.globalAlpha = this.dodgeInvuln > 0 ? 0.55 : 1;
-    drawSprite(ctx, sprites().player, x, y, this.faceX < 0);
-    ctx.globalAlpha = 1;
+    drawShadow(ctx, x, y + 6, 10);
+    // Blink while hurt-invulnerable.
+    const hidden = this.hurtInvuln > 0 && Math.floor(time * 20) % 2 === 0;
+    if (!hidden) {
+      const sp = sprites();
+      const frame = this.moving && Math.floor(time * 9) % 2 ? sp.knight1 : sp.knight0;
+      ctx.globalAlpha = this.dodgeInvuln > 0 ? 0.6 : 1;
+      drawSprite(ctx, frame, x, y - 1, this.faceX < 0);
+      ctx.globalAlpha = 1;
+    }
     if (this.attacking) this.renderSlash(ctx, x, y);
   }
 
+  /** Golden crescent sword arc that sweeps across the swing. */
   private renderSlash(ctx: CanvasRenderingContext2D, x: number, y: number): void {
     const ang = Math.atan2(this.faceY, this.faceX);
     const t = 1 - this.attackTimer / PLAYER.ATTACK_ACTIVE;
-    const sweep = Math.PI * 0.9;
-    const start = ang - sweep / 2 + sweep * t * 0.3;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, y, PLAYER.ATTACK_REACH + 3, start, start + sweep * (0.6 + t * 0.4));
-    ctx.stroke();
-    ctx.strokeStyle = '#2bf0ff';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(x, y, PLAYER.ATTACK_REACH + 6, start, start + sweep * (0.6 + t * 0.4));
-    ctx.stroke();
+    const sweep = Math.PI * 1.15;
+    const a0 = ang - sweep / 2;
+    const a1 = a0 + sweep * Math.min(1, 0.35 + t * 1.6);
+    const rOut = PLAYER.ATTACK_REACH + 9, rIn = PLAYER.ATTACK_REACH;
+    const band = (outer: number, inner: number, color: string): void => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, outer, a0, a1);
+      ctx.arc(x, y, inner, a1, a0, true);
+      ctx.closePath();
+      ctx.fill();
+    };
+    ctx.globalAlpha = 1 - t * 0.6;
+    band(rOut, rIn, '#a8741a');
+    band(rOut - 1, rIn + 2, '#f2c14e');
+    band(rOut - 3, rIn + 4, '#fff6d0');
+    ctx.globalAlpha = 1;
   }
 }

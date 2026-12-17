@@ -1,8 +1,15 @@
 /** Code-generated pixel art: char maps -> offscreen canvases (normal + white flash). */
 const PALETTE: Record<string, string> = {
-  c: '#2bf0ff', C: '#138a9e', w: '#ffffff', k: '#0b0618',
-  g: '#7dff6a', G: '#2f9e3a', o: '#ffb02b', O: '#b8641a',
-  p: '#b56bff', P: '#5d2a9e', y: '#fff36b', r: '#ff3366', R: '#8a1430',
+  k: '#1a1020', w: '#ffffff',
+  s: '#d6dde4', S: '#7d8896', T: '#4b5361',
+  b: '#3d6ad6', B: '#1f3880',
+  g: '#f2c14e', G: '#a8741a',
+  f: '#f0c08a',
+  n: '#7a4a2a', N: '#4a2a16',
+  e: '#6bd04a', E: '#2f7a2a', l: '#c4f59a',
+  x: '#b4bac4', X: '#6a707c', z: '#3e434e',
+  o: '#86b33c', O: '#4a6b1f', p: '#8a45c0', P: '#4e2472', y: '#ffe36b',
+  r: '#e0413a', R: '#7a1622', q: '#ff9a9a',
 };
 
 export interface Sprite {
@@ -32,49 +39,103 @@ function build(rows: string[]): Sprite {
   return { w, h, normal: mk(false), white: mk(true) };
 }
 
-let cache: Record<string, Sprite> | null = null;
+const KNIGHT_TOP = [
+  '....kkkk....',
+  '...kssssk...',
+  '..ksssssSk..',
+  '..kskkkkSk..',
+  '..kSsssSSk..',
+  '.kBkkggkkBk.',
+  'kbbksssSkbbk',
+  'kbBkgsgSkBbk',
+  'kbbkSssSkbBk',
+  '.kBkkkkkkBk.',
+];
 
-export function sprites(): Record<'player' | 'slime' | 'bat' | 'mage' | 'heart' | 'heartEmpty', Sprite> {
+export type SpriteName =
+  | 'knight0' | 'knight1' | 'slime0' | 'slime1' | 'wolf0' | 'wolf1'
+  | 'shaman0' | 'shaman1' | 'heart' | 'heartEmpty' | 'skull';
+
+let cache: Record<SpriteName, Sprite> | null = null;
+
+export function sprites(): Record<SpriteName, Sprite> {
   cache ??= {
-    player: build([
-      '..cccc..',
-      '.cccccc.',
-      'ccwkcwkc',
-      'cccccccc',
-      'cCccccCc',
-      '.cccccc.',
-      '.cC..Cc.',
-      '.cc..cc.',
+    knight0: build([...KNIGHT_TOP, '..knNk.knNk.', '..kNNk.kNNk.', '..kkk...kkk.']),
+    knight1: build([...KNIGHT_TOP, '..knNkknNk..', '...kNNkNNk..', '....kkkkk...']),
+    slime0: build([
+      '....kkkk....',
+      '..kkelllek..',
+      '.keelleeeek.',
+      '.keekeekeek.',
+      'keeeeeeeeEEk',
+      'keEeeeeeeEEk',
+      '.kEEEEEEEEk.',
+      '..kkkkkkkk..',
     ]),
-    slime: build([
-      '...gggg...',
-      '..gggggg..',
-      '.gwkggwkg.',
-      'gggggggggg',
-      'gGgggggggG',
-      'GGGGGGGGGG',
+    slime1: build([
+      '............',
+      '...kkkkkk...',
+      '.kkelllleek.',
+      'keeekeekeeek',
+      'keeeeeeeeEEk',
+      'kEEEEEEEEEEk',
+      '.kkkkkkkkkk.',
     ]),
-    bat: build([
-      'O...oo...O',
-      'oO.oooo.Oo',
-      'oooykkyooo',
-      '.oooooooo.',
-      '..O.oo.O..',
+    wolf0: build([
+      '...........kk..',
+      '..........kxxk.',
+      'kk.......kxxxyk',
+      'kXk.kkkkkxxxxxk',
+      '.kXkxxxxxxxxzk.',
+      '..kxxxxxxxxXk..',
+      '..kXXxxxxXXk...',
+      '..kzk.kXk.kzk..',
+      '..kk..kk...kk..',
     ]),
-    mage: build([
-      '....p.....',
-      '...ppp....',
-      '..ppppp...',
-      'PPPPPPPPP.',
-      '.pkykyp...',
-      '.ppppppp..',
-      'ppppppppp.',
-      '.P.P.P.P..',
+    wolf1: build([
+      '...........kk..',
+      '..........kxxk.',
+      '.........kxxxyk',
+      'kk..kkkkkxxxxxk',
+      'kXkkxxxxxxxxzk.',
+      '.kkxxxxxxxxXk..',
+      '..kXXxxxxXXk...',
+      '.kzk..kXk..kzk.',
+      '.kk...kk....kk.',
     ]),
-    heart: build(['.rr.rr.', 'rwrrrrr', 'rrrrrrr', '.rrrrR.', '..rrR..', '...R...']),
-    heartEmpty: build(['.RR.RR.', 'R..R..R', 'R.....R', '.R...R.', '..R.R..', '...R...']),
+    shaman0: build([
+      '.....kk.....',
+      '....kppk....',
+      '...kpppPk...',
+      '..kpppppPk..',
+      '.kkkkkkkkkk.',
+      '..koyooyok..',
+      '..koooooOk..',
+      '.kpkoookpPkn',
+      'kppPkkkkpPPn',
+      'kpppPppppPkn',
+      '.kppPpppPPkn',
+      '..kkkkkkkk.n',
+    ]),
+    shaman1: build([
+      '.....kk.....',
+      '....kppk....',
+      '...kpppPk...',
+      '..kpppppPk..',
+      '.kkkkkkkkkk.',
+      '..koyooyok..',
+      '..koooooOk.y',
+      '.kpkoookpPkn',
+      'kppPkkkkpPPn',
+      'kpppPppppPkn',
+      '..kpPppPPk.n',
+      '...kkkkkk..n',
+    ]),
+    heart: build(['.kk.kk.', 'krqkrrk', 'krrrrRk', '.krrRk.', '..kRk..', '...k...']),
+    heartEmpty: build(['.kk.kk.', 'kRRkRRk', 'kRRRRRk', '.kRRRk.', '..kRk..', '...k...']),
+    skull: build(['.kkkk.', 'kwwwwk', 'kwkwkk', 'kwwwwk', '.kwkw.']),
   };
-  return cache as ReturnType<typeof sprites>;
+  return cache;
 }
 
 /** Draw a sprite centered at (x,y), optionally mirrored and/or white-flashed. */
@@ -92,4 +153,12 @@ export function drawSprite(
   ctx.scale(-1, 1);
   ctx.drawImage(img, 0, 0);
   ctx.restore();
+}
+
+/** Soft elliptical ground shadow under a character. */
+export function drawShadow(ctx: CanvasRenderingContext2D, x: number, y: number, w: number): void {
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(Math.round(x), Math.round(y), w / 2, 1.5, 0, 0, Math.PI * 2);
+  ctx.fill();
 }
